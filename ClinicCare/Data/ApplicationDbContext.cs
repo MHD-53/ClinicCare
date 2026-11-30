@@ -17,6 +17,18 @@ namespace ClinicCare.Data
             public DbSet<Appointment> Appointments { get; set; }
             public DbSet<Examination> Examinations { get; set; }
             public DbSet<Notification> Notifications { get; set; }
-        
+
+        protected override void OnModelCreating(ModelBuilder Builder)
+        {
+            base.OnModelCreating(Builder);
+
+            Builder.Entity<Appointment>()
+                .HasOne(a => a.Doctor)
+                .WithMany(d => d.Appointments)
+                .HasForeignKey(a => a.DoctorId)
+                .OnDelete(DeleteBehavior.Restrict);
+        }
+
+
     }   
 }
