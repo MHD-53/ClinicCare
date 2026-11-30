@@ -1,4 +1,6 @@
-﻿namespace ClinicCare.Models
+﻿using ClinicCare.Models.Enums;
+
+namespace ClinicCare.Models
 {
     public class Appointment
     {
