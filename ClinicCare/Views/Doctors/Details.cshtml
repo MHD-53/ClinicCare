@@ -1,0 +1,24 @@
+﻿@model ClinicCare.Models.Doctor
+
+@{
+    ViewData["Title"] = "تفاصيل الطبيب";
+}
+
+<div class="card">
+    <div class="card-body">
+        <h3>د. @Model.User.FullName</h3>
+        <p class="text-muted">@Model.Specialty.Name</p>
+        <p>@Model.Bio</p>
+        <p><strong>سعر الكشف:</strong> @Model.ConsultationFee</p>
+
+        <h5>أوقات الدوام</h5>
+        <ul>
+        @foreach (var s in Model.Schedules)
+        {
+            <li>@s.DayOfWeek: @s.StartTime - @s.EndTime</li>
+        }
+        </ul>
+
+        <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">رجوع</a>
+    </div>
+</div>
