@@ -1,8 +1,32 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
-}
+﻿@model List<ClinicCare.Models.Specialty>
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="accordion" id="specialtiesAccordion">
+@foreach (var s in Model)
+{
+    <div class="accordion-item">
+        <h2 class="accordion-header">
+            <button class="accordion-button collapsed" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#sp-@s.Id">
+                @s.Name
+            </button>
+        </h2>
+        <div id="sp-@s.Id" class="accordion-collapse collapse"
+             data-bs-parent="#specialtiesAccordion">
+            <div class="accordion-body">
+                @foreach (var d in s.Doctors)
+                {
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>د. @d.User.FullName</span>
+                        <a asp-controller="Doctors" asp-action="Details"
+                           asp-route-id="@d.Id" class="btn btn-sm btn-primary">التفاصيل</a>
+                    </div>
+                }
+                @if (!s.Doctors.Any())
+                {
+                    <span class="text-muted">لا يوجد أطباء حالياً</span>
+                }
+            </div>
+        </div>
+    </div>
+}
 </div>
