@@ -1,0 +1,70 @@
+﻿@model ClinicCare.Models.Doctor
+
+<h2>حجز موعد عند د. @Model.User.FullName</h2>
+<p class="text-muted">@Model.Specialty.Name - سعر الكشف: @Model.ConsultationFee</p>
+
+<h5>أوقات دوام الدكتور</h5>
+<ul>
+    @foreach (var s in Model.Schedules)
+    {
+        <li>@s.DayOfWeek: @s.StartTime - @s.EndTime</li>
+    }
+</ul>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<form asp-action="Create" method="post">
+    <input type="hidden" name="doctorId" value="@Model.Id" />
+
+    @{
+        // نجهز الأيام المتاحة
+        var days = new List<DateOnly>();
+        for (int i = 1; i <= 14; i++)
+        {
+            var d = DateOnly.FromDateTime(DateTime.Today.AddDays(i));
+            if (Model.Schedules.Any(s => s.DayOfWeek == d.DayOfWeek))
+            {
+                days.Add(d);
+            }
+        }
+
+        // نجهز الساعات المتاحة
+        var hours = new List<TimeOnly>();
+        foreach (var s in Model.Schedules)
+        {
+            for (var t = s.StartTime; t >= s.StartTime && t < s.EndTime; t = t.AddHours(1))
+            {
+                if (!hours.Contains(t)) hours.Add(t);
+            }
+        }
+        hours = hours.OrderBy(h => h).ToList();
+    }
+
+    <div class="mb-3">
+        <label>اختار اليوم</label>
+        <select name="date" class="form-select" required>
+            <option value="">-- اختار يوم --</option>
+            @foreach (var d in days)
+            {
+                <option value="@d.ToString("yyyy-MM-dd")">@d.ToString("yyyy-MM-dd") (@d.DayOfWeek)</option>
+            }
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label>اختار الساعة</label>
+        <select name="time" class="form-select" required>
+            <option value="">-- اختار ساعة --</option>
+            @foreach (var h in hours)
+            {
+                <option value="@h.ToString("HH:mm")">@h.ToString("HH:mm")</option>
+            }
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary">تأكيد الحجز</button>
+    <a asp-controller="Doctors" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-secondary">رجوع</a>
+</form>

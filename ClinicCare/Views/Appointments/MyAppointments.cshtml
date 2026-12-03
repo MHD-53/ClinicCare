@@ -1,0 +1,30 @@
+﻿@model List<ClinicCare.Models.Appointment>
+
+<h2>حجوزاتي</h2>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">ما عندك أي حجز لسا.</p>
+}
+else
+{
+    <table class="table">
+        <tr>
+            <th>الدكتور</th>
+            <th>التاريخ</th>
+            <th>الوقت</th>
+            <th>حالة الحجز</th>
+            <th>حالة الدفع</th>
+        </tr>
+        @foreach (var a in Model)
+        {
+            <tr>
+                <td>د. @a.Doctor.User.FullName</td>
+                <td>@a.AppointmentDate</td>
+                <td>@a.AppointmentTime</td>
+                <td>@a.Status</td>
+                <td>@a.PaymentStatus</td>
+            </tr>
+        }
+    </table>
+}

@@ -18,6 +18,14 @@
             <li>@s.DayOfWeek: @s.StartTime - @s.EndTime</li>
         }
         </ul>
+        @if (User.IsInRole("Patient"))
+        {
+            <a asp-controller="Appointments" asp-action="Create" asp-route-doctorId="@Model.Id" class="btn btn-primary">احجز موعد</a>
+        }
+        else if (User.Identity?.IsAuthenticated != true)
+        {
+            <a asp-controller="Account" asp-action="Login" class="btn btn-primary">سجل دخول لتحجز</a>
+        }
 
         <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">رجوع</a>
     </div>
