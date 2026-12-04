@@ -1,0 +1,55 @@
+﻿@using ClinicCare.Models.Enums
+@model List<ClinicCare.Models.Appointment>
+
+<h2>إدارة الحجوزات</h2>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">ما في حجوزات لسا.</p>
+}
+else
+{
+    <table class="table">
+        <tr>
+            <th>المريض</th>
+            <th>الدكتور</th>
+            <th>التاريخ</th>
+            <th>الوقت</th>
+            <th>حالة الحجز</th>
+            <th>حالة الدفع</th>
+            <th>إجراء</th>
+        </tr>
+        @foreach (var a in Model)
+        {
+            <tr>
+                <td>@a.Patient.User.FullName</td>
+                <td>@a.Doctor.User.FullName</td>
+                <td>@a.AppointmentDate</td>
+                <td>@a.AppointmentTime</td>
+                <td>@a.Status</td>
+                <td>@a.PaymentStatus</td>
+                <td>
+                    @if (a.Status == AppointmentStatus.Pending)
+                    {
+                        <form asp-action="Confirm" method="post" class="d-inline">
+                            <input type="hidden" name="id" value="@a.Id" />
+                            <button type="submit" class="btn btn-sm btn-success">قبول</button>
+                        </form>
+                        <form asp-action="Reject" method="post" class="d-inline">
+                            <input type="hidden" name="id" value="@a.Id" />
+                            <button type="submit" class="btn btn-sm btn-danger">رفض</button>
+                        </form>
+                    }
+
+                    @if (a.Status == AppointmentStatus.Confirmed && a.PaymentStatus == PaymentStatus.Pending)
+                    {
+                        <form asp-action="PayCash" method="post" class="d-inline">
+                            <input type="hidden" name="id" value="@a.Id" />
+                            <button type="submit" class="btn btn-sm btn-primary">تسجيل دفع كاش</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+    </table>
+}

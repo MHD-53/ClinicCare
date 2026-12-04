@@ -42,7 +42,7 @@ namespace ClinicCare.Controllers
             // 1. التاريخ ما يكون قديم
             if (date < DateOnly.FromDateTime(DateTime.Today))
             {
-                TempData["Error"] = "ما بتقدر تحجز بتاريخ قديم";
+                TempData["Error"] = "لا يمكنك الحجز في تاريخ قديم";
                 return RedirectToAction("Create", new { doctorId });
             }
 
@@ -56,7 +56,7 @@ namespace ClinicCare.Controllers
 
             if (!doctorWorks)
             {
-                TempData["Error"] = "الدكتور ما بيداوم بهاليوم أو بهالوقت";
+                TempData["Error"] = "الدكتور لا يعمل في الوقت المحدد";
                 return RedirectToAction("Create", new { doctorId });
             }
 
@@ -69,7 +69,7 @@ namespace ClinicCare.Controllers
 
             if (alreadyTaken)
             {
-                TempData["Error"] = "هاد الموعد محجوز، اختار وقت تاني";
+                TempData["Error"] = "الوقت المحدد محجوز مسبقا , يرجى اختيار وقت اخر";
                 return RedirectToAction("Create", new { doctorId });
             }
 
