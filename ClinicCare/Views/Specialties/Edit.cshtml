@@ -1,0 +1,16 @@
+﻿@model Specialty
+
+@{ ViewData["Title"] = "تعديل تخصص"; }
+
+<h2>تعديل تخصص</h2>
+
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="Id" />
+    <partial name="_Form" model="Model" />
+    <button type="submit" class="btn btn-success">حفظ التعديلات</button>
+    <a asp-action="Index" class="btn btn-secondary">رجوع</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

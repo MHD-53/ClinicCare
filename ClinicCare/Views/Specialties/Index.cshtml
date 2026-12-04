@@ -1,0 +1,46 @@
+﻿@model IEnumerable<Specialty>
+
+@{
+    ViewData["Title"] = "التخصصات";
+}
+
+<h2>التخصصات</h2>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+@if (User.IsInRole("Manager"))
+{
+    <a asp-action="Create" class="btn btn-primary mb-3">إضافة تخصص</a>
+}
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>الاسم</th>
+            <th>الوصف</th>
+            @if (User.IsInRole("Manager"))
+            {
+                <th></th>
+            }
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Name</td>
+                <td>@item.Description</td>
+                @if (User.IsInRole("Manager"))
+                {
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">تعديل</a>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">حذف</a>
+                    </td>
+                }
+            </tr>
+        }
+    </tbody>
+</table>
