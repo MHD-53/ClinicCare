@@ -103,5 +103,108 @@ namespace ClinicCare.Controllers
 
             return View(list);
         }
+        // إلغاء الحجز
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> Cancel(int id)
+        {
+            var userId = _users.GetUserId(User);
+
+            var appointment = await _db.Appointments
+                .FirstOrDefaultAsync(a => a.Id == id && a.Patient.UserId == userId);
+
+            if (appointment == null) return NotFound();
+
+            if (appointment.Status == AppointmentStatus.Pending ||
+                appointment.Status == AppointmentStatus.Confirmed)
+            {
+                appointment.Status = AppointmentStatus.Cancelled;
+                await _db.SaveChangesAsync();
+            }
+
+            return RedirectToAction("MyAppointments");
+        }
+
+        // يفتح صفحة التعديل
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id)
+        {
+            var userId = _users.GetUserId(User);
+
+            var appointment = await _db.Appointments
+                .Include(a => a.Doctor).ThenInclude(d => d.User)
+                .Include(a => a.Doctor).ThenInclude(d => d.Schedules)
+                .FirstOrDefaultAsync(a => a.Id == id && a.Patient.UserId == userId);
+
+            if (appointment == null) return NotFound();
+
+            if (appointment.Status != AppointmentStatus.Pending &&
+                appointment.Status != AppointmentStatus.Confirmed)
+            {
+                return RedirectToAction("MyAppointments");
+            }
+
+            return View(appointment);
+        }
+
+        // يحفظ التعديل
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, DateOnly date, TimeOnly time)
+        {
+            var userId = _users.GetUserId(User);
+
+            var appointment = await _db.Appointments
+                .FirstOrDefaultAsync(a => a.Id == id && a.Patient.UserId == userId);
+
+            if (appointment == null) return NotFound();
+
+            if (appointment.Status != AppointmentStatus.Pending &&
+                appointment.Status != AppointmentStatus.Confirmed)
+            {
+                return RedirectToAction("MyAppointments");
+            }
+
+            // 1. التاريخ مو قديم
+            if (date < DateOnly.FromDateTime(DateTime.Today))
+            {
+                TempData["Error"] = "ما بتقدر تحجز بتاريخ قديم";
+                return RedirectToAction("Edit", new { id });
+            }
+
+            // 2. الدكتور بيداوم بهاليوم وبهالوقت
+            var day = date.DayOfWeek;
+            var doctorWorks = await _db.DoctorSchedules.AnyAsync(s =>
+                s.DoctorId == appointment.DoctorId &&
+                s.DayOfWeek == day &&
+                time >= s.StartTime &&
+                time < s.EndTime);
+
+            if (!doctorWorks)
+            {
+                TempData["Error"] = "الدكتور ما بيداوم بهاليوم أو بهالوقت";
+                return RedirectToAction("Edit", new { id });
+            }
+
+            // 3. الموعد مو محجوز لحدا تاني
+            var alreadyTaken = await _db.Appointments.AnyAsync(a =>
+                a.Id != id &&
+                a.DoctorId == appointment.DoctorId &&
+                a.AppointmentDate == date &&
+                a.AppointmentTime == time &&
+                a.Status != AppointmentStatus.Cancelled);
+
+            if (alreadyTaken)
+            {
+                TempData["Error"] = "هاد الموعد محجوز، اختار وقت تاني";
+                return RedirectToAction("Edit", new { id });
+            }
+
+            // 4. نحفظ الموعد الجديد
+            appointment.AppointmentDate = date;
+            appointment.AppointmentTime = time;
+            appointment.Status = AppointmentStatus.Pending;
+            await _db.SaveChangesAsync();
+
+            return RedirectToAction("MyAppointments");
+        }
     }
 }

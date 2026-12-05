@@ -1,0 +1,130 @@
+﻿@model ClinicCare.ViewModels.ProfileViewModel
+
+<h2>ملفي الشخصي</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<form asp-action="Edit" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label>البريد الإلكتروني</label>
+        <input class="form-control" value="@ViewBag.Email" disabled />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="FullName">الاسم الكامل</label>
+        <input asp-for="FullName" class="form-control" />
+        <span asp-validation-for="FullName" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="PhoneNumber">رقم الهاتف</label>
+        <input asp-for="PhoneNumber" class="form-control" />
+        <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label>تاريخ الميلاد</label>
+        <div class="row g-2">
+            <div class="col"><select id="dobDay" class="form-select"></select></div>
+            <div class="col"><select id="dobMonth" class="form-select"></select></div>
+            <div class="col"><select id="dobYear" class="form-select"></select></div>
+        </div>
+        <input type="hidden" id="dobValue" name="DateOfBirth" value="@(Model.DateOfBirth?.ToString("yyyy-MM-dd"))" />
+        <span asp-validation-for="DateOfBirth" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Gender">الجنس</label>
+        <select asp-for="Gender" class="form-select">
+            <option value="">-- اختار --</option>
+            <option value="ذكر">ذكر</option>
+            <option value="أنثى">أنثى</option>
+        </select>
+        <span asp-validation-for="Gender" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="BloodType">فصيلة الدم</label>
+        <select asp-for="BloodType" class="form-select">
+            <option value="">-- غير محددة --</option>
+            <option value="A+">A+</option>
+            <option value="A-">A-</option>
+            <option value="B+">B+</option>
+            <option value="B-">B-</option>
+            <option value="AB+">AB+</option>
+            <option value="AB-">AB-</option>
+            <option value="O+">O+</option>
+            <option value="O-">O-</option>
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary">حفظ التعديلات</button>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        var daySel = document.getElementById('dobDay');
+        var monthSel = document.getElementById('dobMonth');
+        var yearSel = document.getElementById('dobYear');
+        var hidden = document.getElementById('dobValue');
+
+        var months = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران',
+                      'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
+
+        function addOption(select, value, text) {
+            var o = document.createElement('option');
+            o.value = value;
+            o.text = text;
+            select.add(o);
+        }
+
+        // نعبي القوائم
+        addOption(daySel, '', 'اليوم');
+        for (var d = 1; d <= 31; d++) addOption(daySel, d, d);
+
+        addOption(monthSel, '', 'الشهر');
+        for (var m = 0; m < 12; m++) addOption(monthSel, m + 1, months[m]);
+
+        addOption(yearSel, '', 'السنة');
+        var thisYear = new Date().getFullYear();
+        for (var y = thisYear; y >= thisYear - 100; y--) addOption(yearSel, y, y);
+
+        // إذا في تاريخ محفوظ، نختاره
+        if (hidden.value) {
+            var parts = hidden.value.split('-');
+            yearSel.value = parseInt(parts[0]);
+            monthSel.value = parseInt(parts[1]);
+            daySel.value = parseInt(parts[2]);
+        }
+
+        // كل ما المريض يغير قائمة، نحدث الحقل المخفي
+        function updateDate() {
+            var d = parseInt(daySel.value);
+            var m = parseInt(monthSel.value);
+            var y = parseInt(yearSel.value);
+
+            if (!d || !m || !y) {
+                hidden.value = '';
+                return;
+            }
+
+            // نتأكد إنه التاريخ موجود فعلاً (مثلاً 31 شباط مو موجود)
+            var check = new Date(y, m - 1, d);
+            if (check.getDate() !== d) {
+                hidden.value = '';
+                return;
+            }
+
+            hidden.value = y + '-' + ('0' + m).slice(-2) + '-' + ('0' + d).slice(-2);
+        }
+
+        daySel.onchange = updateDate;
+        monthSel.onchange = updateDate;
+        yearSel.onchange = updateDate;
+    </script>
+}

@@ -1,4 +1,5 @@
 ﻿@model List<ClinicCare.Models.Appointment>
+@using ClinicCare.Models.Enums
 
 <h2>حجوزاتي</h2>
 
@@ -15,6 +16,7 @@ else
             <th>الوقت</th>
             <th>حالة الحجز</th>
             <th>حالة الدفع</th>
+            <th>اجراء</th>
         </tr>
         @foreach (var a in Model)
         {
@@ -24,7 +26,48 @@ else
                 <td>@a.AppointmentTime</td>
                 <td>@a.Status</td>
                 <td>@a.PaymentStatus</td>
+                <td>
+                    @if (a.Status == AppointmentStatus.Pending || a.Status == AppointmentStatus.Confirmed)
+                    {
+                        <div class="d-flex gap-1">
+                            <a asp-action="Edit" asp-route-id="@a.Id" class="btn btn-sm btn-primary">تعديل</a>
+                            <button type="button" class="btn btn-sm btn-danger"
+                                    data-bs-toggle="modal" data-bs-target="#cancelModal"
+                                    data-id="@a.Id">
+                                إلغاء
+                            </button>
+                        </div>
+                    }
+                </td>
             </tr>
         }
     </table>
+}
+<div class="modal fade" id="cancelModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">تأكيد الإلغاء</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                هل أنت متأكد أنك تريد إلغاء هذا الحجز؟
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">رجوع</button>
+                <form asp-action="Cancel" method="post">
+                    <input type="hidden" name="id" id="cancelId" />
+                    <button type="submit" class="btn btn-danger">نعم، إلغاء الحجز</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        document.getElementById('cancelModal').addEventListener('show.bs.modal', function (event) {
+            var button = event.relatedTarget;
+            document.getElementById('cancelId').value = button.getAttribute('data-id');
+        });
+    </script>
 }

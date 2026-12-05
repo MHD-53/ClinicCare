@@ -1,0 +1,70 @@
+﻿@model ClinicCare.Models.Appointment
+
+<h2>تعديل الحجز عند د. @Model.Doctor.User.FullName</h2>
+<p class="text-muted">الموعد الحالي: @Model.AppointmentDate - @Model.AppointmentTime</p>
+
+<h5>أوقات دوام الدكتور</h5>
+<ul>
+    @foreach (var s in Model.Doctor.Schedules)
+    {
+        <li>@s.DayOfWeek: @s.StartTime - @s.EndTime</li>
+    }
+</ul>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+@{
+    // نجهز الأيام المتاحة
+    var days = new List<DateOnly>();
+    for (int i = 1; i <= 14; i++)
+    {
+        var d = DateOnly.FromDateTime(DateTime.Today.AddDays(i));
+        if (Model.Doctor.Schedules.Any(s => s.DayOfWeek == d.DayOfWeek))
+        {
+            days.Add(d);
+        }
+    }
+
+    // نجهز الساعات المتاحة
+    var hours = new List<TimeOnly>();
+    foreach (var s in Model.Doctor.Schedules)
+    {
+        for (var t = s.StartTime; t >= s.StartTime && t < s.EndTime; t = t.AddHours(1))
+        {
+            if (!hours.Contains(t)) hours.Add(t);
+        }
+    }
+    hours = hours.OrderBy(h => h).ToList();
+}
+
+<form asp-action="Edit" method="post">
+    <input type="hidden" name="id" value="@Model.Id" />
+
+    <div class="mb-3">
+        <label>اختار اليوم</label>
+        <select name="date" class="form-select" required>
+            <option value="">-- اختار يوم --</option>
+            @foreach (var d in days)
+            {
+                <option value="@d.ToString("yyyy-MM-dd")" selected="@(d == Model.AppointmentDate)">@d.ToString("yyyy-MM-dd") (@d.DayOfWeek)</option>
+            }
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label>اختار الساعة</label>
+        <select name="time" class="form-select" required>
+            <option value="">-- اختار ساعة --</option>
+            @foreach (var h in hours)
+            {
+                <option value="@h.ToString("HH:mm")" selected="@(h == Model.AppointmentTime)">@h.ToString("HH:mm")</option>
+            }
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary">حفظ التعديل</button>
+    <a asp-action="MyAppointments" class="btn btn-secondary">رجوع</a>
+</form>
