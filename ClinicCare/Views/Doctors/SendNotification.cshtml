@@ -1,0 +1,32 @@
+﻿@model ClinicCare.ViewModels.SendNotificationViewModel
+
+@{
+    ViewData["Title"] = "إرسال إشعار";
+}
+
+<h2>إرسال إشعار</h2>
+<p><strong>المريض:</strong> @Model.PatientName</p>
+
+<form asp-action="SendNotification" method="post">
+    <input type="hidden" asp-for="PatientId" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Title" class="form-label"></label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Message" class="form-label"></label>
+        <textarea asp-for="Message" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Message" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">إرسال</button>
+    <a asp-action="MyAppointments" class="btn btn-secondary">رجوع</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

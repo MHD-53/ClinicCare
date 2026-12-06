@@ -1,0 +1,51 @@
+﻿@using ClinicCare.Models.Enums
+@model List<ClinicCare.Models.Appointment>
+@{
+    ViewData["Title"] = "معاينات الطبيب";
+}
+<h2>حجوزاتي كطبيب</h2>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+@if (!Model.Any())
+{
+    <p class="text-muted">لا توجد حجوزات مؤكدة بعد.</p>
+}
+else
+{
+    <table class="table">
+        <tr>
+            <th>المريض</th>
+            <th>التاريخ</th>
+            <th>الوقت</th>
+            <th>حالة الحجز</th>
+            <th>حالة الدفع</th>
+            <th>إجراء</th>
+        </tr>
+        @foreach (var a in Model)
+        {
+            <tr>
+                <td>@a.Patient.User.FullName</td>
+                <td>@a.AppointmentDate</td>
+                <td>@a.AppointmentTime</td>
+                <td>@a.Status</td>
+                <td>@a.PaymentStatus</td>
+                <td>
+                    @if (a.Status == AppointmentStatus.Confirmed)
+                    {
+                        <a asp-action="Examine" asp-route-id="@a.Id" class="btn btn-sm btn-success">كشف</a>
+                    }
+                    <a asp-action="PatientHistory" asp-route-patientId="@a.PatientId" class="btn btn-sm btn-info">السجل المرضي</a>
+                    <a asp-action="SendNotification" asp-route-patientId="@a.PatientId" class="btn btn-sm btn-secondary">إشعار</a>
+                </td>
+            </tr>
+        }
+    </table>
+}

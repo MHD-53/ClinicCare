@@ -1,0 +1,46 @@
+﻿@model List<ClinicCare.Models.Notification>
+
+@{
+    ViewData["Title"] = "الإشعارات";
+}
+
+<h2>الإشعارات</h2>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">لا توجد إشعارات.</p>
+}
+else
+{
+    if (Model.Any(n => !n.IsRead))
+    {
+        <form asp-action="MarkAllAsRead" method="post" class="mb-3">
+            <button type="submit" class="btn btn-sm btn-outline-primary">تحديد الكل كمقروء</button>
+        </form>
+    }
+
+    foreach (var n in Model)
+    {
+        <div class="card mb-2 @(n.IsRead ? "" : "border-primary")">
+            <div class="card-body">
+                <h6 class="card-title">
+                    @n.Title
+                    @if (!n.IsRead)
+                    {
+                        <span class="badge bg-primary">جديد</span>
+                    }
+                </h6>
+                <p class="card-text">@n.Message</p>
+                <small class="text-muted">@n.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</small>
+
+                @if (!n.IsRead)
+                {
+                    <form asp-action="MarkAsRead" method="post" class="d-inline float-end">
+                        <input type="hidden" name="id" value="@n.Id" />
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">تحديد كمقروء</button>
+                    </form>
+                }
+            </div>
+        </div>
+    }
+}

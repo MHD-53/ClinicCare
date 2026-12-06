@@ -1,4 +1,6 @@
-﻿<!DOCTYPE html>
+﻿@inject ClinicCare.Data.ApplicationDbContext Db
+@inject Microsoft.AspNetCore.Identity.UserManager<ClinicCare.Models.ApplicationUser> UserManager
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -45,6 +47,27 @@
                         {
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-controller="Specialties" asp-action="Index">التخصصات</a>
+                            </li>
+                        }
+                        @if (User.IsInRole("Doctor"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Doctors" asp-action="MyAppointments">المعاينات</a>
+                            </li>
+                        }
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            var uid = UserManager.GetUserId(User);
+                            var unread = Db.Notifications.Count(n => n.UserId == uid && !n.IsRead);
+
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Notifications" asp-action="Index">
+                                    الإشعارات
+                                    @if (unread > 0)
+                                    {
+                                        <span class="badge bg-danger">@unread</span>
+                                    }
+                                </a>
                             </li>
                         }
                     </ul>

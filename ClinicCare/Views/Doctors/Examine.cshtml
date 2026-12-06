@@ -1,0 +1,36 @@
+﻿@model ClinicCare.ViewModels.ExaminationViewModel
+
+@{
+    ViewData["Title"] = "استمارة كشف";
+}
+
+<h2>استمارة كشف</h2>
+<p><strong>المريض:</strong> @Model.PatientName</p>
+
+<form asp-action="Examine" method="post">
+    <input type="hidden" asp-for="AppointmentId" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Diagnosis" class="form-label"></label>
+        <textarea asp-for="Diagnosis" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Diagnosis" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Prescription" class="form-label"></label>
+        <textarea asp-for="Prescription" class="form-control" rows="3"></textarea>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Notes" class="form-label"></label>
+        <textarea asp-for="Notes" class="form-control" rows="2"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-success">حفظ وإنهاء الكشف</button>
+    <a asp-action="MyAppointments" class="btn btn-secondary">رجوع</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,34 @@
+﻿@model List<ClinicCare.Models.Examination>
+
+@{
+    var patient = (Patient)ViewBag.Patient;
+    ViewData["Title"] = "السجل المرضي";
+}
+
+<h2>السجل المرضي: @patient.User.FullName</h2>
+<p class="text-muted">
+    الجنس: @patient.Gender |
+    زمرة الدم: @patient.BloodType |
+    تاريخ الميلاد: @patient.DateOfBirth.ToString("yyyy-MM-dd")
+</p>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">لا توجد كشوفات سابقة لهذا المريض.</p>
+}
+else
+{
+    @foreach (var e in Model)
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+                <h6>@e.Appointment.AppointmentDate - د. @e.Appointment.Doctor.User.FullName</h6>
+                <p><strong>التشخيص:</strong> @e.Diagnosis</p>
+                <p><strong>الوصفة الطبية:</strong> @e.Prescription</p>
+                <p><strong>ملاحظات:</strong> @e.Notes</p>
+            </div>
+        </div>
+    }
+}
+
+<a asp-action="MyAppointments" class="btn btn-secondary">رجوع</a>
