@@ -21,15 +21,10 @@ namespace ClinicCare.Controllers
         {
             var specialties = await _context.Specialties
          .Include(s => s.Doctors)
-            .ThenInclude(d => d.User)
+         .ThenInclude(d => d.User)
          .ToListAsync();
 
             return View(specialties);
-        }
-
-        public IActionResult Privacy()
-        {
-            return View();
         }
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
