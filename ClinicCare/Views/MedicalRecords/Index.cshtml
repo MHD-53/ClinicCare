@@ -1,0 +1,31 @@
+﻿@model List<ClinicCare.Models.Examination>
+
+<h2>سجلي الطبي</h2>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">ما في كشوفات مسجلة لسا.</p>
+}
+
+@foreach (var e in Model)
+{
+    <div class="card mb-3">
+        <div class="card-header d-flex justify-content-between">
+            <strong>د. @e.Appointment.Doctor.User.FullName - @e.Appointment.Doctor.Specialty.Name</strong>
+            <span>@e.Appointment.AppointmentDate</span>
+        </div>
+        <div class="card-body">
+            <h6>التشخيص</h6>
+            <p style="white-space: pre-line">@e.Diagnosis</p>
+
+            <h6>الوصفة الطبية</h6>
+            <p style="white-space: pre-line">@(string.IsNullOrWhiteSpace(e.Prescription) ? "—" : e.Prescription)</p>
+
+            @if (!string.IsNullOrWhiteSpace(e.Notes))
+            {
+                <h6>ملاحظات الطبيب</h6>
+                <p style="white-space: pre-line">@e.Notes</p>
+            }
+        </div>
+    </div>
+}

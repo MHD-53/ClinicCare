@@ -17,12 +17,35 @@ namespace ClinicCare.Controllers
             _context = context;
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(int? specialtyId, int? doctorId)
         {
             var specialties = await _context.Specialties
-         .Include(s => s.Doctors)
-         .ThenInclude(d => d.User)
-         .ToListAsync();
+                .Include(s => s.Doctors)
+                    .ThenInclude(d => d.User)
+                .ToListAsync();
+
+            
+            if (specialtyId != null || doctorId != null)
+            {
+                var query = _context.Doctors
+                    .Include(d => d.User)
+                    .Include(d => d.Specialty)
+                    .AsQueryable();
+
+                if (specialtyId != null)
+                {
+                    query = query.Where(d => d.SpecialtyId == specialtyId);
+                }
+
+                if (doctorId != null)
+                {
+                    query = query.Where(d => d.Id == doctorId);
+                }
+
+                ViewBag.Results = await query.ToListAsync();
+                ViewBag.SpecialtyId = specialtyId;
+                ViewBag.DoctorId = doctorId;
+            }
 
             return View(specialties);
         }
