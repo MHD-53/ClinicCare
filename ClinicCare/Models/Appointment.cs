@@ -17,7 +17,7 @@ namespace ClinicCare.Models
 
         public AppointmentStatus Status { get; set; } = AppointmentStatus.Pending;
         public PaymentStatus PaymentStatus { get; set; } = PaymentStatus.Pending;
-
+        public bool ReminderSent { get; set; } = false;
         public Examination? Examination { get; set; }   // علاقة واحد لواحد
     }
 }

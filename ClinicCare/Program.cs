@@ -1,3 +1,4 @@
+using ClinicCare.Services;
 using ClinicCare.Data;
 using ClinicCare.Models;
 using Microsoft.AspNetCore.Identity;
@@ -22,6 +23,9 @@ builder.Services.ConfigureApplicationCookie(o =>
     o.AccessDeniedPath = "/Account/AccessDenied";
 });
 
+builder.Services.AddScoped<INotificationService, NotificationService>();
+
+builder.Services.AddHostedService<ReminderService>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

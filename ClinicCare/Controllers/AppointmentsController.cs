@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using ClinicCare.Services;
 
 namespace ClinicCare.Controllers
 {
@@ -13,11 +14,13 @@ namespace ClinicCare.Controllers
     {
         private readonly ApplicationDbContext _db;
         private readonly UserManager<ApplicationUser> _users;
+        private readonly INotificationService _notifier;
 
-        public AppointmentsController(ApplicationDbContext db, UserManager<ApplicationUser> users)
+        public AppointmentsController(ApplicationDbContext db, UserManager<ApplicationUser> users, INotificationService notifier)
         {
             _db = db;
             _users = users;
+            _notifier = notifier;
         }
 
         // يفتح صفحة الحجز
@@ -110,6 +113,8 @@ namespace ClinicCare.Controllers
             var userId = _users.GetUserId(User);
 
             var appointment = await _db.Appointments
+                .Include(a => a.Doctor)
+                .Include(a => a.Patient).ThenInclude(p => p.User)
                 .FirstOrDefaultAsync(a => a.Id == id && a.Patient.UserId == userId);
 
             if (appointment == null) return NotFound();
@@ -117,7 +122,16 @@ namespace ClinicCare.Controllers
             if (appointment.Status == AppointmentStatus.Pending ||
                 appointment.Status == AppointmentStatus.Confirmed)
             {
+                var wasConfirmed = appointment.Status == AppointmentStatus.Confirmed;
                 appointment.Status = AppointmentStatus.Cancelled;
+
+                if (wasConfirmed)
+                {
+                    _notifier.Send(appointment.Doctor.UserId,
+                        "إلغاء موعد",
+                        $"ألغى المريض {appointment.Patient.User.FullName} موعده بتاريخ {appointment.AppointmentDate:yyyy-MM-dd} الساعة {appointment.AppointmentTime:HH:mm}");
+                }
+
                 await _db.SaveChangesAsync();
             }
 
@@ -202,6 +216,7 @@ namespace ClinicCare.Controllers
             appointment.AppointmentDate = date;
             appointment.AppointmentTime = time;
             appointment.Status = AppointmentStatus.Pending;
+            appointment.ReminderSent = false;
             await _db.SaveChangesAsync();
 
             return RedirectToAction("MyAppointments");
