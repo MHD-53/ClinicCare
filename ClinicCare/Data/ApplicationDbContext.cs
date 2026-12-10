@@ -27,6 +27,12 @@ namespace ClinicCare.Data
                 .WithMany(d => d.Appointments)
                 .HasForeignKey(a => a.DoctorId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            Builder.Entity<Doctor>()
+            .HasOne(d => d.Specialty)
+            .WithMany(s => s.Doctors)
+            .HasForeignKey(d => d.SpecialtyId)
+            .OnDelete(DeleteBehavior.Restrict);
         }
 
 

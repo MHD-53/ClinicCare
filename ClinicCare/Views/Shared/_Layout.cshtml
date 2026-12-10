@@ -58,6 +58,12 @@
                                 <a class="nav-link text-dark" asp-controller="Doctors" asp-action="MyAppointments">المعاينات</a>
                             </li>
                         }
+                        @if (User.IsInRole("Manager"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="ManagerDoctors" asp-action="Index">الأطباء</a>
+                            </li>
+                        }
                         @if (User.IsInRole("Patient") || User.IsInRole("Doctor"))
                         {
                             var uid = UserManager.GetUserId(User);

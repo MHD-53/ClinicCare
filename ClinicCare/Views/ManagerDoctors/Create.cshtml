@@ -1,0 +1,62 @@
+﻿@model ClinicCare.ViewModels.DoctorCreateViewModel
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    ViewData["Title"] = "إضافة طبيب";
+}
+
+<h2>إضافة طبيب</h2>
+
+<form asp-action="Create" method="post" style="max-width:500px">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="FullName" class="form-label">الاسم الكامل</label>
+        <input asp-for="FullName" class="form-control" />
+        <span asp-validation-for="FullName" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label">الإيميل</label>
+        <input asp-for="Email" class="form-control" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="PhoneNumber" class="form-label">رقم الهاتف</label>
+        <input asp-for="PhoneNumber" class="form-control" />
+        <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Password" class="form-label">كلمة المرور</label>
+        <input asp-for="Password" class="form-control" />
+        <span asp-validation-for="Password" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="SpecialtyId" class="form-label">التخصص</label>
+        <select asp-for="SpecialtyId" asp-items="(SelectList)ViewBag.Specialties" class="form-select">
+            <option value="">-- اختر التخصص --</option>
+        </select>
+        <span asp-validation-for="SpecialtyId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ConsultationFee" class="form-label">سعر المعاينة</label>
+        <input asp-for="ConsultationFee" class="form-control" />
+        <span asp-validation-for="ConsultationFee" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Bio" class="form-label">نبذة</label>
+        <textarea asp-for="Bio" class="form-control" rows="3"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">حفظ</button>
+    <a asp-action="Index" class="btn btn-secondary">رجوع</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

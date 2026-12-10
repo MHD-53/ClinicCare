@@ -1,0 +1,71 @@
+﻿@model IEnumerable<ClinicCare.Models.Doctor>
+
+@{
+    ViewData["Title"] = "إدارة الأطباء";
+}
+
+<h2>إدارة الأطباء</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">إضافة طبيب</a>
+</p>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>الاسم</th>
+            <th>الإيميل</th>
+            <th>التخصص</th>
+            <th>سعر المعاينة</th>
+            <th>الحالة</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var d in Model)
+        {
+            // الحساب مجمّد إذا كان تاريخ نهاية القفل في المستقبل
+            bool frozen = d.User.LockoutEnd != null && d.User.LockoutEnd > DateTimeOffset.UtcNow;
+
+            <tr>
+                <td>@d.User.FullName</td>
+                <td>@d.User.Email</td>
+                <td>@d.Specialty.Name</td>
+                <td>@d.ConsultationFee.ToString("0.##")</td>
+                <td>
+                    @if (frozen)
+                    {
+                        <span class="badge bg-secondary">مجمّد</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-success">فعّال</span>
+                    }
+                </td>
+                <td class="d-flex gap-1">
+                    <a asp-action="Edit" asp-route-id="@d.Id" class="btn btn-sm btn-outline-primary">تعديل</a>
+
+                    <form asp-action="ToggleFreeze" asp-route-id="@d.Id" method="post">
+                        <button type="submit" class="btn btn-sm btn-outline-warning">
+                            @(frozen ? "إلغاء التجميد" : "تجميد")
+                        </button>
+                    </form>
+
+                    <form asp-action="Delete" asp-route-id="@d.Id" method="post"
+                          onsubmit="return confirm('هل أنت متأكد من حذف الطبيب؟');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">حذف</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

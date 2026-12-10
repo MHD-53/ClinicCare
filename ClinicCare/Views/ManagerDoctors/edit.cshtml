@@ -1,0 +1,58 @@
+﻿@model ClinicCare.ViewModels.DoctorEditViewModel
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    ViewData["Title"] = "تعديل بيانات الطبيب";
+}
+
+<h2>تعديل بيانات الطبيب</h2>
+
+<form asp-action="Edit" method="post" style="max-width:500px">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <input type="hidden" asp-for="Id" />
+
+    <div class="mb-3">
+        <label class="form-label">الإيميل</label>
+        <input value="@Model.Email" class="form-control" disabled />
+        <input type="hidden" asp-for="Email" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="FullName" class="form-label">الاسم الكامل</label>
+        <input asp-for="FullName" class="form-control" />
+        <span asp-validation-for="FullName" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="PhoneNumber" class="form-label">رقم الهاتف</label>
+        <input asp-for="PhoneNumber" class="form-control" />
+        <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="SpecialtyId" class="form-label">التخصص</label>
+        <select asp-for="SpecialtyId" asp-items="(SelectList)ViewBag.Specialties" class="form-select">
+            <option value="">-- اختر التخصص --</option>
+        </select>
+        <span asp-validation-for="SpecialtyId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ConsultationFee" class="form-label">سعر المعاينة</label>
+        <input asp-for="ConsultationFee" class="form-control" />
+        <span asp-validation-for="ConsultationFee" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Bio" class="form-label">نبذة</label>
+        <textarea asp-for="Bio" class="form-control" rows="3"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">حفظ التعديلات</button>
+    <a asp-action="Index" class="btn btn-secondary">رجوع</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

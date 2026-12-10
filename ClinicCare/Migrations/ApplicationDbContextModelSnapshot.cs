@@ -470,7 +470,7 @@ namespace ClinicCare.Migrations
                     b.HasOne("ClinicCare.Models.Specialty", "Specialty")
                         .WithMany("Doctors")
                         .HasForeignKey("SpecialtyId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("ClinicCare.Models.ApplicationUser", "User")
