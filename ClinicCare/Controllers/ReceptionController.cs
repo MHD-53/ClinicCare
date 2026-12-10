@@ -61,11 +61,11 @@ namespace ClinicCare.Controllers
             {
                 appointment.Status = AppointmentStatus.Confirmed;
 
-                _notifier.Send(appointment.Patient.UserId,
+               await _notifier.SendAsync(appointment.Patient.UserId,
                     "تم تأكيد حجزك",
                     $"تم تأكيد موعدك مع {appointment.Doctor.User.FullName} بتاريخ {When(appointment)}");
 
-                _notifier.Send(appointment.Doctor.UserId,
+                await _notifier.SendAsync(appointment.Doctor.UserId,
                     "حجز جديد مؤكد",
                     $"لديك موعد مع {appointment.Patient.User.FullName} بتاريخ {When(appointment)}");
 
@@ -86,7 +86,7 @@ namespace ClinicCare.Controllers
             {
                 appointment.Status = AppointmentStatus.Cancelled;
 
-                _notifier.Send(appointment.Patient.UserId,
+               await _notifier.SendAsync(appointment.Patient.UserId,
                     "تم رفض حجزك",
                     $"نعتذر، لم يتم قبول حجزك مع {appointment.Doctor.User.FullName} بتاريخ {When(appointment)}. يمكنك اختيار موعد آخر.");
 
@@ -107,7 +107,7 @@ namespace ClinicCare.Controllers
                 appointment.PaymentStatus == PaymentStatus.Pending)
             {
                 appointment.PaymentStatus = PaymentStatus.PaidCash;
-                _notifier.Send(appointment.Patient.UserId,
+                await _notifier.SendAsync(appointment.Patient.UserId,
                     "تم تسجيل الدفع",
                     $"تم استلام مبلغ {appointment.Doctor.ConsultationFee:N0} نقداً عن موعدك بتاريخ {When(appointment)}");
 

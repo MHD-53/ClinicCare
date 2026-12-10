@@ -72,10 +72,7 @@
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-controller="Notifications" asp-action="Index">
                                     الإشعارات
-                                    @if (unread > 0)
-                                    {
-                                        <span class="badge bg-danger">@unread</span>
-                                    }
+                                    <span id="notifBadge" class="badge bg-danger" style="@(unread > 0 ? "" : "display:none")">@unread</span>
                                 </a>
                             </li>
                         }
@@ -99,6 +96,35 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@8.0.7/dist/browser/signalr.min.js"></script>
+        <script>
+                const connection = new signalR.HubConnectionBuilder()
+                    .withUrl("/hubs/notifications")
+                    .withAutomaticReconnect()
+                    .build();
+
+                connection.on("ReceiveNotification", function(title, message) {
+                    const badge = document.getElementById("notifBadge");
+                    if (badge) {
+                        badge.textContent = (parseInt(badge.textContent) || 0) + 1;
+                        badge.style.display = "";
+                    }
+
+                    const box = document.createElement("div");
+                    box.className = "alert alert-info position-fixed top-0 end-0 m-3";
+                    box.style.zIndex = 2000;
+                    box.innerHTML = "<strong></strong><div></div>";
+                    box.children[0].textContent = title;
+                    box.children[1].textContent = message;
+                    document.body.appendChild(box);
+                    setTimeout(() => box.remove(), 5000);
+                });
+
+                connection.start().catch(err => console.error(err));
+        </script>
+    }
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

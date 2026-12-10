@@ -6,19 +6,23 @@ using ClinicCare.Models.Enums;
 using ClinicCare.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
+using ClinicCare.Services;
+using Microsoft.Data.Sql;
 
 namespace ClinicCare.Controllers
 {
     public class DoctorsController : Controller
     {
         private readonly ApplicationDbContext _context;
-
+       
         private readonly UserManager<ApplicationUser> _users;
+        private readonly INotificationService _notifier;
 
-        public DoctorsController(ApplicationDbContext context, UserManager<ApplicationUser> users)
+        public DoctorsController(ApplicationDbContext context, UserManager<ApplicationUser> users , INotificationService notifier)
         {
             _context = context;
             _users = users;
+            _notifier = notifier; 
         }
 
         // ---------- دوال مساعدة ----------
@@ -145,12 +149,10 @@ namespace ClinicCare.Controllers
 
             appointment.Status = AppointmentStatus.Completed;
 
-            _context.Notifications.Add(new Notification
-            {
-                UserId = appointment.Patient.UserId,
-                Title = "تم الكشف",
-                Message = $"أضاف {doctor.User.FullName} نتيجة معاينتك بتاريخ {appointment.AppointmentDate:yyyy-MM-dd}"
-            });
+            await _notifier.SendAsync(
+                appointment.Patient.UserId,
+                  "تم الكشف",
+                   $"أضاف {doctor.User.FullName} نتيجة معاينتك بتاريخ {appointment.AppointmentDate:yyyy-MM-dd}");
 
             await _context.SaveChangesAsync();
 
@@ -232,12 +234,7 @@ namespace ClinicCare.Controllers
                 return View(model);
             }
 
-            _context.Notifications.Add(new Notification
-            {
-                UserId = patient.UserId,
-                Title = model.Title,
-                Message = model.Message
-            });
+            await _notifier.SendAsync(patient.UserId, model.Title, model.Message);
             await _context.SaveChangesAsync();
 
             TempData["Success"] = "تم إرسال الإشعار للمريض";

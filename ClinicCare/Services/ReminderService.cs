@@ -71,11 +71,11 @@ namespace ClinicCare.Services
 
                 var when = $"{a.AppointmentDate:yyyy-MM-dd} الساعة {a.AppointmentTime:HH:mm}";
 
-                notifier.Send(a.Patient.UserId,
+               await notifier.SendAsync(a.Patient.UserId,
                     "تذكير بموعدك",
                     $"لديك موعد مع {a.Doctor.User.FullName} بتاريخ {when}");
 
-                notifier.Send(a.Doctor.UserId,
+               await notifier.SendAsync(a.Doctor.UserId,
                     "تذكير بموعد قادم",
                     $"لديك موعد مع {a.Patient.User.FullName} بتاريخ {when}");
 

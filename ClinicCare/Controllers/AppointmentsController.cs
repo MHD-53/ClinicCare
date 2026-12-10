@@ -127,7 +127,7 @@ namespace ClinicCare.Controllers
 
                 if (wasConfirmed)
                 {
-                    _notifier.Send(appointment.Doctor.UserId,
+                   await _notifier.SendAsync(appointment.Doctor.UserId,
                         "إلغاء موعد",
                         $"ألغى المريض {appointment.Patient.User.FullName} موعده بتاريخ {appointment.AppointmentDate:yyyy-MM-dd} الساعة {appointment.AppointmentTime:HH:mm}");
                 }
