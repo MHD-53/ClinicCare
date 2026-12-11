@@ -46,6 +46,9 @@ namespace ClinicCare.Controllers
         [HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(DoctorCreateViewModel model)
         {
+            model.Schedule = DayScheduleInput.Normalize(model.Schedule);
+            ValidateSchedule(model.Schedule);
+
             if (!ModelState.IsValid)
             {
                 await LoadSpecialtiesAsync(model.SpecialtyId);
@@ -83,7 +86,9 @@ namespace ClinicCare.Controllers
                     UserId = user.Id,
                     SpecialtyId = model.SpecialtyId!.Value,
                     ConsultationFee = model.ConsultationFee,
-                    Bio = model.Bio
+                    Bio = model.Bio,
+                    // أوقات الدوام تُحفظ مع الطبيب في نفس SaveChanges
+                    Schedules = ToScheduleEntities(model.Schedule)
                 };
 
                 _context.Doctors.Add(doctor);
@@ -108,6 +113,7 @@ namespace ClinicCare.Controllers
         {
             var doctor = await _context.Doctors
                 .Include(d => d.User)
+                .Include(d => d.Schedules)
                 .FirstOrDefaultAsync(d => d.Id == id);
 
             if (doctor == null) return NotFound();
@@ -120,7 +126,8 @@ namespace ClinicCare.Controllers
                 PhoneNumber = doctor.User.PhoneNumber,
                 SpecialtyId = doctor.SpecialtyId,
                 ConsultationFee = doctor.ConsultationFee,
-                Bio = doctor.Bio
+                Bio = doctor.Bio,
+                Schedule = BuildScheduleInputs(doctor.Schedules)
             };
 
             await LoadSpecialtiesAsync(model.SpecialtyId);
@@ -130,6 +137,9 @@ namespace ClinicCare.Controllers
         [HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(DoctorEditViewModel model)
         {
+            model.Schedule = DayScheduleInput.Normalize(model.Schedule);
+            ValidateSchedule(model.Schedule);
+
             if (!ModelState.IsValid)
             {
                 await LoadSpecialtiesAsync(model.SpecialtyId);
@@ -138,6 +148,7 @@ namespace ClinicCare.Controllers
 
             var doctor = await _context.Doctors
                 .Include(d => d.User)
+                .Include(d => d.Schedules)
                 .FirstOrDefaultAsync(d => d.Id == model.Id);
 
             if (doctor == null) return NotFound();
@@ -148,6 +159,14 @@ namespace ClinicCare.Controllers
             doctor.SpecialtyId = model.SpecialtyId!.Value;
             doctor.ConsultationFee = model.ConsultationFee;
             doctor.Bio = model.Bio;
+
+            // نستبدل أوقات الدوام القديمة بالجديدة
+            _context.DoctorSchedules.RemoveRange(doctor.Schedules);
+            foreach (var s in ToScheduleEntities(model.Schedule))
+            {
+                s.DoctorId = doctor.Id;
+                _context.DoctorSchedules.Add(s);
+            }
 
             await _context.SaveChangesAsync();
 
@@ -215,6 +234,59 @@ namespace ClinicCare.Controllers
             }
 
             return RedirectToAction(nameof(Index));
+        }
+
+        // ---------- دوال مساعدة لأوقات الدوام ----------
+
+        // يتحقق من أن اليوم المفعّل له وقت بداية ونهاية، وأن النهاية بعد البداية
+        private void ValidateSchedule(List<DayScheduleInput> schedule)
+        {
+            for (int i = 0; i < schedule.Count; i++)
+            {
+                var day = schedule[i];
+                if (!day.IsWorking) continue;
+
+                if (day.StartTime == null)
+                    ModelState.AddModelError($"Schedule[{i}].StartTime", "حدد وقت البداية");
+
+                if (day.EndTime == null)
+                    ModelState.AddModelError($"Schedule[{i}].EndTime", "حدد وقت النهاية");
+                else if (day.StartTime != null && day.EndTime <= day.StartTime)
+                    ModelState.AddModelError($"Schedule[{i}].EndTime", "وقت النهاية يجب أن يكون بعد البداية");
+            }
+        }
+
+        // يحوّل صفوف الفورم إلى كائنات DoctorSchedule (الأيام المفعّلة فقط)
+        private static List<DoctorSchedule> ToScheduleEntities(List<DayScheduleInput> schedule)
+        {
+            return schedule
+                .Where(d => d.IsWorking && d.StartTime.HasValue && d.EndTime.HasValue)
+                .Select(d => new DoctorSchedule
+                {
+                    DayOfWeek = d.DayOfWeek,
+                    StartTime = d.StartTime!.Value,
+                    EndTime = d.EndTime!.Value
+                })
+                .ToList();
+        }
+
+        // يبني صفوف الفورم من الدوام المحفوظ في قاعدة البيانات
+        private static List<DayScheduleInput> BuildScheduleInputs(IEnumerable<DoctorSchedule> saved)
+        {
+            var week = DayScheduleInput.DefaultWeek();
+            foreach (var day in week)
+            {
+                var s = saved
+                    .Where(x => x.DayOfWeek == day.DayOfWeek)
+                    .OrderBy(x => x.StartTime)
+                    .FirstOrDefault();
+
+                if (s == null) continue;
+                day.IsWorking = true;
+                day.StartTime = s.StartTime;
+                day.EndTime = s.EndTime;
+            }
+            return week;
         }
 
         // قائمة التخصصات للقائمة المنسدلة في صفحتي Create و Edit

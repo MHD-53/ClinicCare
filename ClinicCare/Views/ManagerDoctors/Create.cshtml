@@ -53,6 +53,9 @@
         <textarea asp-for="Bio" class="form-control" rows="3"></textarea>
     </div>
 
+    <h5 class="mt-4 mb-3">أوقات الدوام</h5>
+    <partial name="_ScheduleEditor" model="Model.Schedule" />
+
     <button type="submit" class="btn btn-primary">حفظ</button>
     <a asp-action="Index" class="btn btn-secondary">رجوع</a>
 </form>

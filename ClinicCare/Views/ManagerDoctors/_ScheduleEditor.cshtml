@@ -1,0 +1,77 @@
+@model List<ClinicCare.ViewModels.DayScheduleInput>
+
+@functions {
+    static string DayName(DayOfWeek d) => d switch
+    {
+        DayOfWeek.Saturday => "السبت",
+        DayOfWeek.Sunday => "الأحد",
+        DayOfWeek.Monday => "الاثنين",
+        DayOfWeek.Tuesday => "الثلاثاء",
+        DayOfWeek.Wednesday => "الأربعاء",
+        DayOfWeek.Thursday => "الخميس",
+        _ => "الجمعة"
+    };
+
+    string? Err(string key) =>
+        ViewData.ModelState.TryGetValue(key, out var e) && e.Errors.Count > 0
+            ? e.Errors[0].ErrorMessage
+            : null;
+}
+
+<div class="table-responsive mb-3">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>اليوم</th>
+                <th>دوام؟</th>
+                <th>من</th>
+                <th>إلى</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (int i = 0; i < Model.Count; i++)
+            {
+                var d = Model[i];
+                var startErr = Err($"Schedule[{i}].StartTime");
+                var endErr = Err($"Schedule[{i}].EndTime");
+
+                <tr>
+                    <td>
+                        @DayName(d.DayOfWeek)
+                        <input type="hidden" name="Schedule[@(i)].DayOfWeek" value="@((int)d.DayOfWeek)" />
+                    </td>
+                    <td>
+                        <input type="checkbox" class="form-check-input cc-day-toggle"
+                               name="Schedule[@(i)].IsWorking" value="true" checked="@d.IsWorking" />
+                        <input type="hidden" name="Schedule[@(i)].IsWorking" value="false" />
+                    </td>
+                    <td>
+                        <input type="time" class="form-control" dir="ltr"
+                               name="Schedule[@(i)].StartTime"
+                               value="@(d.StartTime?.ToString("HH:mm"))" />
+                        @if (startErr != null) { <span class="text-danger">@startErr</span> }
+                    </td>
+                    <td>
+                        <input type="time" class="form-control" dir="ltr"
+                               name="Schedule[@(i)].EndTime"
+                               value="@(d.EndTime?.ToString("HH:mm"))" />
+                        @if (endErr != null) { <span class="text-danger">@endErr</span> }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<script>
+    // تعطيل حقلي الوقت لليوم غير المفعّل
+    document.querySelectorAll('.cc-day-toggle').forEach(function (cb) {
+        function sync() {
+            cb.closest('tr').querySelectorAll('input[type=time]').forEach(function (t) {
+                t.disabled = !cb.checked;
+            });
+        }
+        cb.addEventListener('change', sync);
+        sync();
+    });
+</script>
