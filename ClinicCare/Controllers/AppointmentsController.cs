@@ -76,10 +76,24 @@ namespace ClinicCare.Controllers
                 return RedirectToAction("Create", new { doctorId });
             }
 
-            // 4. نحفظ الحجز
+            
             var userId = _users.GetUserId(User);
             var patient = await _db.Patients.FirstAsync(p => p.UserId == userId);
 
+            // المريض مايكون حاجز بنفس الوقت عند دكتور آخر
+
+            var patientBusy = await _db.Appointments.AnyAsync(a =>
+                a.PatientId == patient.Id &&
+                a.AppointmentDate == date &&
+                a.AppointmentTime == time &&
+                a.Status != AppointmentStatus.Cancelled);
+
+            if (patientBusy)
+            {
+                TempData["Error"] = "عندك حجز ثاني بنفس التاريخ والوقت عند دكتور آخر، اختار وقت مختلف";
+                return RedirectToAction("Create", new { doctorId });
+            }
+            // 4. نحفظ الحجز
             _db.Appointments.Add(new Appointment
             {
                 PatientId = patient.Id,
@@ -209,6 +223,19 @@ namespace ClinicCare.Controllers
             if (alreadyTaken)
             {
                 TempData["Error"] = "هاد الموعد محجوز، اختار وقت تاني";
+                return RedirectToAction("Edit", new { id });
+            }
+            //  المريض ما يكون عنده حجز بنفس الوقت عند دكتور تاني
+            var patientBusy = await _db.Appointments.AnyAsync(a =>
+                a.Id != id &&
+                a.PatientId == appointment.PatientId &&
+                a.AppointmentDate == date &&
+                a.AppointmentTime == time &&
+                a.Status != AppointmentStatus.Cancelled);
+
+            if (patientBusy)
+            {
+                TempData["Error"] = "عندك حجز ثاني بنفس التاريخ والوقت، اختار وقت مختلف";
                 return RedirectToAction("Edit", new { id });
             }
 
