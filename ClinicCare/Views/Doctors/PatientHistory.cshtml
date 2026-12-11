@@ -1,4 +1,4 @@
-﻿@model List<ClinicCare.Models.Examination>
+@model List<ClinicCare.Models.Examination>
 
 @{
     var patient = (Patient)ViewBag.Patient;
@@ -14,7 +14,7 @@
 
 @if (!Model.Any())
 {
-    <p class="text-muted">لا توجد كشوفات سابقة لهذا المريض.</p>
+    <div class="cc-empty"><i class="bi bi-file-earmark-medical"></i>لا توجد كشوفات سابقة لهذا المريض.</div>
 }
 else
 {
@@ -22,8 +22,8 @@ else
     {
         <div class="card mb-3">
             <div class="card-body">
-                <h6>@e.Appointment.AppointmentDate - د. @e.Appointment.Doctor.User.FullName</h6>
-                <p><strong>التشخيص:</strong> @e.Diagnosis</p>
+                <h6>@e.Appointment.AppointmentDate.ToString("yyyy-MM-dd") - د. @e.Appointment.Doctor.User.FullName</h6>
+                <p class="cc-note"><strong>التشخيص:</strong> @e.Diagnosis</p>
                 <p><strong>الوصفة الطبية:</strong> @e.Prescription</p>
                 <p><strong>ملاحظات:</strong> @e.Notes</p>
             </div>

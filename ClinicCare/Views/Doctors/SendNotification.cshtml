@@ -1,4 +1,4 @@
-﻿@model ClinicCare.ViewModels.SendNotificationViewModel
+@model ClinicCare.ViewModels.SendNotificationViewModel
 
 @{
     ViewData["Title"] = "إرسال إشعار";
@@ -7,7 +7,7 @@
 <h2>إرسال إشعار</h2>
 <p><strong>المريض:</strong> @Model.PatientName</p>
 
-<form asp-action="SendNotification" method="post">
+<form class="cc-form-card" asp-action="SendNotification" method="post">
     <input type="hidden" asp-for="PatientId" />
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 

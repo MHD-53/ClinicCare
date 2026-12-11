@@ -1,10 +1,14 @@
-﻿@model List<ClinicCare.Models.Examination>
+@model List<ClinicCare.Models.Examination>
+
+@{
+    ViewData["Title"] = "السجل المرضي";
+}
 
 <h2>سجلي الطبي</h2>
 
 @if (!Model.Any())
 {
-    <p class="text-muted">ما في كشوفات مسجلة لسا.</p>
+    <div class="cc-empty"><i class="bi bi-file-earmark-medical"></i>ما في كشوفات مسجلة لسا.</div>
 }
 
 @foreach (var e in Model)
@@ -12,7 +16,7 @@
     <div class="card mb-3">
         <div class="card-header d-flex justify-content-between">
             <strong>د. @e.Appointment.Doctor.User.FullName - @e.Appointment.Doctor.Specialty.Name</strong>
-            <span>@e.Appointment.AppointmentDate</span>
+            <span class="text-muted">@e.Appointment.AppointmentDate.ToString("yyyy-MM-dd")</span>
         </div>
         <div class="card-body">
             <h6>التشخيص</h6>

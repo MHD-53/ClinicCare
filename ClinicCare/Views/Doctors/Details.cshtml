@@ -1,32 +1,65 @@
-﻿@model ClinicCare.Models.Doctor
+@model ClinicCare.Models.Doctor
 
 @{
     ViewData["Title"] = "تفاصيل الطبيب";
 }
 
-<div class="card">
-    <div class="card-body">
-        <h3>د. @Model.User.FullName</h3>
-        <p class="text-muted">@Model.Specialty.Name</p>
-        <p>@Model.Bio</p>
-        <p><strong>سعر الكشف:</strong> @Model.ConsultationFee</p>
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <span class="cc-avatar cc-avatar-lg">@ClinicCare.UiHelpers.Initial(Model.User.FullName)</span>
+                    <div>
+                        <h2 class="h4 fw-bold mb-0">د. @Model.User.FullName</h2>
+                        <span class="text-muted">@Model.Specialty.Name</span>
+                    </div>
+                </div>
 
-        <h5>أوقات الدوام</h5>
-        <ul>
-        @foreach (var s in Model.Schedules)
-        {
-            <li>@s.DayOfWeek: @s.StartTime - @s.EndTime</li>
-        }
-        </ul>
-        @if (User.IsInRole("Patient"))
-        {
-            <a asp-controller="Appointments" asp-action="Create" asp-route-doctorId="@Model.Id" class="btn btn-primary">احجز موعد</a>
-        }
-        else if (User.Identity?.IsAuthenticated != true)
-        {
-            <a asp-controller="Account" asp-action="Login" class="btn btn-primary">سجل دخول لتحجز</a>
-        }
+                @if (!string.IsNullOrWhiteSpace(Model.Bio))
+                {
+                    <p class="mb-3">@Model.Bio</p>
+                }
 
-        <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">رجوع</a>
+                <span class="cc-fee fs-6">سعر الكشف: @Model.ConsultationFee.ToString("0.##")</span>
+
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    @if (User.IsInRole("Patient"))
+                    {
+                        <a asp-controller="Appointments" asp-action="Create" asp-route-doctorId="@Model.Id" class="btn btn-primary"><i class="bi bi-calendar-plus me-1"></i>احجز موعد</a>
+                    }
+                    else if (User.Identity?.IsAuthenticated != true)
+                    {
+                        <a asp-controller="Account" asp-action="Login" class="btn btn-primary">سجل دخول لتحجز</a>
+                    }
+
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">رجوع</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header"><i class="bi bi-clock me-1"></i>أوقات الدوام</div>
+            <div class="card-body">
+                @if (!Model.Schedules.Any())
+                {
+                    <span class="text-muted">لم تُحدد أوقات الدوام بعد.</span>
+                }
+                else
+                {
+                    <ul class="cc-schedule">
+                        @foreach (var s in Model.Schedules)
+                        {
+                            <li>
+                                <span>@s.DayOfWeek.Ar()</span>
+                                <span class="cc-time">@s.StartTime.ToString("HH:mm") - @s.EndTime.ToString("HH:mm")</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
     </div>
 </div>

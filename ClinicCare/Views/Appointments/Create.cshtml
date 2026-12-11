@@ -1,22 +1,37 @@
-﻿@model ClinicCare.Models.Doctor
+@model ClinicCare.Models.Doctor
+
+@{
+    ViewData["Title"] = "حجز موعد";
+}
 
 <h2>حجز موعد عند د. @Model.User.FullName</h2>
-<p class="text-muted">@Model.Specialty.Name - سعر الكشف: @Model.ConsultationFee</p>
+<p class="text-muted">@Model.Specialty.Name - سعر الكشف: @Model.ConsultationFee.ToString("0.##")</p>
 
-<h5>أوقات دوام الدكتور</h5>
-<ul>
-    @foreach (var s in Model.Schedules)
-    {
-        <li>@s.DayOfWeek: @s.StartTime - @s.EndTime</li>
-    }
-</ul>
+<div class="row g-4">
+<div class="col-lg-5 order-lg-2">
+    <div class="card">
+        <div class="card-header"><i class="bi bi-clock me-1"></i>أوقات دوام الدكتور</div>
+        <div class="card-body">
+            <ul class="cc-schedule">
+                @foreach (var s in Model.Schedules)
+                {
+                    <li>
+                        <span>@s.DayOfWeek.Ar()</span>
+                        <span class="cc-time">@s.StartTime.ToString("HH:mm") - @s.EndTime.ToString("HH:mm")</span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>
+<div class="col-lg-7 order-lg-1">
 
 @if (TempData["Error"] != null)
 {
     <div class="alert alert-danger">@TempData["Error"]</div>
 }
 
-<form asp-action="Create" method="post">
+<form asp-action="Create" method="post" class="cc-form-card">
     <input type="hidden" name="doctorId" value="@Model.Id" />
 
     @{
@@ -44,18 +59,18 @@
     }
 
     <div class="mb-3">
-        <label>اختار اليوم</label>
+        <label class="form-label">اختار اليوم</label>
         <select name="date" class="form-select" required>
             <option value="">-- اختار يوم --</option>
             @foreach (var d in days)
             {
-                <option value="@d.ToString("yyyy-MM-dd")">@d.ToString("yyyy-MM-dd") (@d.DayOfWeek)</option>
+                <option value="@d.ToString("yyyy-MM-dd")">@d.ToString("yyyy-MM-dd") (@d.DayOfWeek.Ar())</option>
             }
         </select>
     </div>
 
     <div class="mb-3">
-        <label>اختار الساعة</label>
+        <label class="form-label">اختار الساعة</label>
         <select name="time" class="form-select" required>
             <option value="">-- اختار ساعة --</option>
             @foreach (var h in hours)
@@ -68,3 +83,5 @@
     <button type="submit" class="btn btn-primary">تأكيد الحجز</button>
     <a asp-controller="Doctors" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-secondary">رجوع</a>
 </form>
+</div>
+</div>

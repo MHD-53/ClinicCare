@@ -1,15 +1,30 @@
-﻿@model ClinicCare.Models.Appointment
+@model ClinicCare.Models.Appointment
+
+@{
+    ViewData["Title"] = "تعديل الحجز";
+}
 
 <h2>تعديل الحجز عند د. @Model.Doctor.User.FullName</h2>
-<p class="text-muted">الموعد الحالي: @Model.AppointmentDate - @Model.AppointmentTime</p>
+<p class="text-muted">الموعد الحالي: @Model.AppointmentDate.ToString("yyyy-MM-dd") - @Model.AppointmentTime.ToString("HH:mm")</p>
 
-<h5>أوقات دوام الدكتور</h5>
-<ul>
-    @foreach (var s in Model.Doctor.Schedules)
-    {
-        <li>@s.DayOfWeek: @s.StartTime - @s.EndTime</li>
-    }
-</ul>
+<div class="row g-4">
+<div class="col-lg-5 order-lg-2">
+    <div class="card">
+        <div class="card-header"><i class="bi bi-clock me-1"></i>أوقات دوام الدكتور</div>
+        <div class="card-body">
+            <ul class="cc-schedule">
+                @foreach (var s in Model.Doctor.Schedules)
+                {
+                    <li>
+                        <span>@s.DayOfWeek.Ar()</span>
+                        <span class="cc-time">@s.StartTime.ToString("HH:mm") - @s.EndTime.ToString("HH:mm")</span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>
+<div class="col-lg-7 order-lg-1">
 
 @if (TempData["Error"] != null)
 {
@@ -40,22 +55,22 @@
     hours = hours.OrderBy(h => h).ToList();
 }
 
-<form asp-action="Edit" method="post">
+<form asp-action="Edit" method="post" class="cc-form-card">
     <input type="hidden" name="id" value="@Model.Id" />
 
     <div class="mb-3">
-        <label>اختار اليوم</label>
+        <label class="form-label">اختار اليوم</label>
         <select name="date" class="form-select" required>
             <option value="">-- اختار يوم --</option>
             @foreach (var d in days)
             {
-                <option value="@d.ToString("yyyy-MM-dd")" selected="@(d == Model.AppointmentDate)">@d.ToString("yyyy-MM-dd") (@d.DayOfWeek)</option>
+                <option value="@d.ToString("yyyy-MM-dd")" selected="@(d == Model.AppointmentDate)">@d.ToString("yyyy-MM-dd") (@d.DayOfWeek.Ar())</option>
             }
         </select>
     </div>
 
     <div class="mb-3">
-        <label>اختار الساعة</label>
+        <label class="form-label">اختار الساعة</label>
         <select name="time" class="form-select" required>
             <option value="">-- اختار ساعة --</option>
             @foreach (var h in hours)
@@ -68,3 +83,5 @@
     <button type="submit" class="btn btn-primary">حفظ التعديل</button>
     <a asp-action="MyAppointments" class="btn btn-secondary">رجوع</a>
 </form>
+</div>
+</div>

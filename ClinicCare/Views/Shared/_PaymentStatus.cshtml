@@ -1,0 +1,11 @@
+@using ClinicCare.Models.Enums
+@model PaymentStatus
+@{
+    var (text, css) = Model switch
+    {
+        PaymentStatus.Pending => ("غير مدفوع", "cc-badge-wait"),
+        PaymentStatus.PaidCash => ("مدفوع كاش", "cc-badge-ok"),
+        _ => (Model.ToString(), "cc-badge-wait")
+    };
+}
+<span class="cc-badge @css">@text</span>

@@ -1,4 +1,8 @@
-﻿@model ClinicCare.ViewModels.ProfileViewModel
+@model ClinicCare.ViewModels.ProfileViewModel
+
+@{
+    ViewData["Title"] = "ملفي الشخصي";
+}
 
 <h2>ملفي الشخصي</h2>
 
@@ -7,27 +11,27 @@
     <div class="alert alert-success">@TempData["Success"]</div>
 }
 
-<form asp-action="Edit" method="post">
+<form asp-action="Edit" method="post" class="cc-form-card">
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
     <div class="mb-3">
-        <label>البريد الإلكتروني</label>
-        <input class="form-control" value="@ViewBag.Email" disabled />
+        <label class="form-label">البريد الإلكتروني</label>
+        <input class="form-control" value="@ViewBag.Email" dir="ltr" disabled />
     </div>
 
     <div class="mb-3">
-        <label asp-for="FullName">الاسم الكامل</label>
+        <label asp-for="FullName" class="form-label">الاسم الكامل</label>
         <input asp-for="FullName" class="form-control" />
         <span asp-validation-for="FullName" class="text-danger"></span>
     </div>
 
     <div class="mb-3">
-        <label asp-for="PhoneNumber">رقم الهاتف</label>
+        <label asp-for="PhoneNumber" class="form-label">رقم الهاتف</label>
         <input asp-for="PhoneNumber" class="form-control" />
         <span asp-validation-for="PhoneNumber" class="text-danger"></span>
     </div>
     <div class="mb-3">
-        <label>تاريخ الميلاد</label>
+        <label class="form-label">تاريخ الميلاد</label>
         <div class="row g-2">
             <div class="col"><select id="dobDay" class="form-select"></select></div>
             <div class="col"><select id="dobMonth" class="form-select"></select></div>
@@ -38,7 +42,7 @@
     </div>
 
     <div class="mb-3">
-        <label asp-for="Gender">الجنس</label>
+        <label asp-for="Gender" class="form-label">الجنس</label>
         <select asp-for="Gender" class="form-select">
             <option value="">-- اختار --</option>
             <option value="ذكر">ذكر</option>
@@ -48,7 +52,7 @@
     </div>
 
     <div class="mb-3">
-        <label asp-for="BloodType">فصيلة الدم</label>
+        <label asp-for="BloodType" class="form-label">فصيلة الدم</label>
         <select asp-for="BloodType" class="form-select">
             <option value="">-- غير محددة --</option>
             <option value="A+">A+</option>

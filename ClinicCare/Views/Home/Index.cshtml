@@ -1,99 +1,172 @@
-﻿@model List<ClinicCare.Models.Specialty>
+@model List<ClinicCare.Models.Specialty>
 
 @{
+    ViewData["Title"] = "الرئيسية";
     var results = ViewBag.Results as List<ClinicCare.Models.Doctor>;
     int? selectedSpecialty = ViewBag.SpecialtyId as int?;
     int? selectedDoctor = ViewBag.DoctorId as int?;
+    var allDoctors = Model.SelectMany(s => s.Doctors.Select(d => new { Doctor = d, Specialty = s })).ToList();
 }
-<form asp-action="Index" method="get" class="row g-2 mb-4">
-    <div class="col-md-4">
-        <select name="specialtyId" id="specialtySelect" class="form-select">
-            <option value="">كل التخصصات</option>
-            @foreach (var s in Model)
-            {
-                <option value="@s.Id" selected="@(s.Id == selectedSpecialty)">@s.Name</option>
-            }
-        </select>
-    </div>
 
-    <div class="col-md-4">
-        <select name="doctorId" id="doctorSelect" class="form-select">
-            <option value="">كل الأطباء</option>
-            @foreach (var s in Model)
-            {
-                foreach (var d in s.Doctors)
-                {
-                    <option value="@d.Id" data-specialty="@s.Id" selected="@(d.Id == selectedDoctor)">د. @d.User.FullName</option>
-                }
-            }
-        </select>
-    </div>
+<section class="cc-hero">
+    <div class="cc-hero-text">
+        <h1>احجز موعدك عند الطبيب المناسب، بدون انتظار وبدون اتصال</h1>
+        <p class="lead">اختر التخصص أو الطبيب، شوف أوقات الدوام، وأكّد حجزك بخطوات بسيطة.</p>
 
-    <div class="col-md-4 d-flex gap-2">
-        <button type="submit" class="btn btn-primary">بحث</button>
-        @if (results != null)
-        {
-            <a asp-action="Index" class="btn btn-secondary">مسح</a>
-        }
+        <form asp-action="Index" method="get" class="cc-search">
+            <div class="row g-2">
+                <div class="col-md-4">
+                    <select name="specialtyId" id="specialtySelect" class="form-select" aria-label="التخصص">
+                        <option value="">كل التخصصات</option>
+                        @foreach (var s in Model)
+                        {
+                            <option value="@s.Id" selected="@(s.Id == selectedSpecialty)">@s.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <select name="doctorId" id="doctorSelect" class="form-select" aria-label="الطبيب">
+                        <option value="">كل الأطباء</option>
+                        @foreach (var s in Model)
+                        {
+                            foreach (var d in s.Doctors)
+                            {
+                                <option value="@d.Id" data-specialty="@s.Id" selected="@(d.Id == selectedDoctor)">د. @d.User.FullName</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-search me-1"></i>بحث</button>
+                    @if (results != null)
+                    {
+                        <a asp-action="Index" class="btn btn-secondary">مسح</a>
+                    }
+                </div>
+            </div>
+        </form>
     </div>
-</form>
+    <img class="cc-hero-img" src="~/img/hero.svg" alt="طبيبة وبطاقة موعد" />
+</section>
 
 @if (results != null)
 {
-    <h5 class="mb-3">نتائج البحث</h5>
-
-    @if (!results.Any())
-    {
-        <div class="alert alert-warning">ما في أطباء مطابقين لهالبحث.</div>
-    }
-
-    @foreach (var d in results)
-    {
-        <div class="card mb-2">
-            <div class="card-body d-flex justify-content-between align-items-center">
-                <div>
-                    <strong>د. @d.User.FullName</strong>
-                    <div class="text-muted">@d.Specialty.Name - سعر الكشف: @d.ConsultationFee</div>
-                </div>
-                <a asp-controller="Doctors" asp-action="Details"
-                   asp-route-id="@d.Id" class="btn btn-sm btn-primary">التفاصيل</a>
-            </div>
+    <section class="cc-section">
+        <div class="cc-section-head">
+            <h2>نتائج البحث</h2>
         </div>
-    }
+
+        @if (!results.Any())
+        {
+            <div class="cc-empty">
+                <i class="bi bi-search-heart"></i>
+                ما في أطباء مطابقين لهالبحث. جرّب تخصص ثاني أو امسح الفلتر.
+            </div>
+        }
+        else
+        {
+            <div class="row g-3">
+                @foreach (var d in results)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <div class="cc-doctor">
+                            <span class="cc-avatar cc-avatar-lg">@ClinicCare.UiHelpers.Initial(d.User.FullName)</span>
+                            <div class="cc-doctor-info">
+                                <p class="cc-doctor-name">د. @d.User.FullName</p>
+                                <p class="cc-doctor-meta">@d.Specialty.Name</p>
+                                <span class="cc-fee">سعر الكشف: @d.ConsultationFee.ToString("0.##")</span>
+                            </div>
+                            <a asp-controller="Doctors" asp-action="Details" asp-route-id="@d.Id" class="btn btn-sm btn-primary">التفاصيل</a>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </section>
 }
 else
 {
-    <div class="accordion" id="specialtiesAccordion">
-        @foreach (var s in Model)
-        {
-            <div class="accordion-item">
-                <h2 class="accordion-header">
-                    <button class="accordion-button collapsed" type="button"
-                            data-bs-toggle="collapse" data-bs-target="#sp-@s.Id">
-                        @s.Name
-                    </button>
-                </h2>
-                <div id="sp-@s.Id" class="accordion-collapse collapse"
-                     data-bs-parent="#specialtiesAccordion">
-                    <div class="accordion-body">
-                        @foreach (var d in s.Doctors)
-                        {
-                            <div class="d-flex justify-content-between mb-2">
-                                <span>د. @d.User.FullName</span>
-                                <a asp-controller="Doctors" asp-action="Details"
-                                   asp-route-id="@d.Id" class="btn btn-sm btn-primary">التفاصيل</a>
+    <section class="cc-section">
+        <div class="cc-section-head">
+            <div>
+                <h2>التخصصات</h2>
+                <p>اختر التخصص لتشوف الأطباء المتاحين.</p>
+            </div>
+        </div>
+        <div class="row g-3">
+            @foreach (var s in Model)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <a class="cc-spec" asp-action="Index" asp-route-specialtyId="@s.Id">
+                        <img src="@Url.Content(ClinicCare.UiHelpers.SpecialtyImage(s.Name))" alt="" />
+                        <div class="cc-spec-body">
+                            <h3>@s.Name</h3>
+                            <p>@(string.IsNullOrWhiteSpace(s.Description) ? "احجز موعدك عند أطباء هذا التخصص" : s.Description)</p>
+                            <div class="cc-spec-foot">
+                                <span>@(s.Doctors.Any() ? s.Doctors.Count + " طبيب" : "لا يوجد أطباء حالياً")</span>
+                                <i class="bi bi-arrow-left"></i>
                             </div>
-                        }
-                        @if (!s.Doctors.Any())
-                        {
-                            <span class="text-muted">لا يوجد أطباء حالياً</span>
-                        }
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    </section>
+
+    @if (allDoctors.Any())
+    {
+        <section class="cc-section">
+            <div class="cc-section-head">
+                <div>
+                    <h2>أطباؤنا</h2>
+                    <p>اضغط على التفاصيل لمعرفة أوقات الدوام والحجز.</p>
+                </div>
+            </div>
+            <div class="row g-3">
+                @foreach (var item in allDoctors)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <div class="cc-doctor">
+                            <span class="cc-avatar cc-avatar-lg">@ClinicCare.UiHelpers.Initial(item.Doctor.User.FullName)</span>
+                            <div class="cc-doctor-info">
+                                <p class="cc-doctor-name">د. @item.Doctor.User.FullName</p>
+                                <p class="cc-doctor-meta">@item.Specialty.Name</p>
+                                <span class="cc-fee">سعر الكشف: @item.Doctor.ConsultationFee.ToString("0.##")</span>
+                            </div>
+                            <a asp-controller="Doctors" asp-action="Details" asp-route-id="@item.Doctor.Id" class="btn btn-sm btn-primary">التفاصيل</a>
+                        </div>
+                    </div>
+                }
+            </div>
+        </section>
+    }
+
+    <section class="cc-section">
+        <div class="cc-steps">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="cc-step">
+                        <span class="cc-step-n">1</span>
+                        <div><h3>اختر الطبيب</h3><p>ابحث بالتخصص أو باسم الطبيب.</p></div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="cc-step">
+                        <span class="cc-step-n">2</span>
+                        <div><h3>حدّد الموعد</h3><p>اختر يوماً وساعة ضمن دوام الطبيب.</p></div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="cc-step">
+                        <span class="cc-step-n">3</span>
+                        <div><h3>تأكيد الحجز</h3><p>موظف الاستقبال يؤكد حجزك وتوصلك الإشعارات.</p></div>
                     </div>
                 </div>
             </div>
-        }
-    </div>
+        </div>
+    </section>
 }
+
 @section Scripts {
     <script>
         var specialtySelect = document.getElementById('specialtySelect');

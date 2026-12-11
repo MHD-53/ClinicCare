@@ -1,4 +1,4 @@
-﻿@model List<ClinicCare.Models.Notification>
+@model List<ClinicCare.Models.Notification>
 
 @{
     ViewData["Title"] = "الإشعارات";
@@ -8,7 +8,7 @@
 
 @if (!Model.Any())
 {
-    <p class="text-muted">لا توجد إشعارات.</p>
+    <div class="cc-empty"><i class="bi bi-bell-slash"></i>لا توجد إشعارات.</div>
 }
 else
 {

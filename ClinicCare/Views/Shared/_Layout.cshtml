@@ -1,67 +1,72 @@
-﻿@inject ClinicCare.Data.ApplicationDbContext Db
+@inject ClinicCare.Data.ApplicationDbContext Db
 @inject Microsoft.AspNetCore.Identity.UserManager<ClinicCare.Models.ApplicationUser> UserManager
+@{
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    string Active(string c) => ctrl == c ? "active" : "";
+}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - ClinicCare</title>
+    <link rel="icon" type="image/svg+xml" href="~/img/logo.svg" />
     <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-  <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/fonts.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/ClinicCare.styles.css" asp-append-version="true" />
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">ClinicCare</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+        <nav class="navbar navbar-expand-md cc-nav">
+            <div class="container">
+                <a class="cc-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <img src="~/img/logo.svg" alt="" />
+                    <span>ClinicCare</span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                        aria-controls="mainNav" aria-expanded="false" aria-label="القائمة">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                <div class="navbar-collapse collapse" id="mainNav">
+                    <ul class="navbar-nav me-auto gap-1">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link @Active("Home")" asp-area="" asp-controller="Home" asp-action="Index"><i class="bi bi-house-heart"></i>الرئيسية</a>
                         </li>
-                        
+
                         @if (User.IsInRole("Patient"))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Appointments" asp-action="MyAppointments">الحجوزات</a>
+                                <a class="nav-link @Active("Appointments")" asp-controller="Appointments" asp-action="MyAppointments"><i class="bi bi-calendar2-check"></i>الحجوزات</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Profile" asp-action="Edit">ملفي الشخصي</a>
-
+                                <a class="nav-link @Active("MedicalRecords")" asp-controller="MedicalRecords" asp-action="Index"><i class="bi bi-file-earmark-medical"></i>السجل المرضي</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="MedicalRecords" asp-action="Index">السجل المرضي</a>
-
+                                <a class="nav-link @Active("Profile")" asp-controller="Profile" asp-action="Edit"><i class="bi bi-person"></i>ملفي الشخصي</a>
                             </li>
                         }
                         @if (User.IsInRole("Receptionist"))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Reception" asp-action="Index">الاستقبال</a>
+                                <a class="nav-link @Active("Reception")" asp-controller="Reception" asp-action="Index"><i class="bi bi-clipboard2-pulse"></i>الاستقبال</a>
                             </li>
                         }
                         @if (User.IsInRole("Manager"))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Specialties" asp-action="Index">التخصصات</a>
+                                <a class="nav-link @Active("Specialties")" asp-controller="Specialties" asp-action="Index"><i class="bi bi-grid"></i>التخصصات</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @Active("ManagerDoctors")" asp-controller="ManagerDoctors" asp-action="Index"><i class="bi bi-person-badge"></i>الأطباء</a>
                             </li>
                         }
                         @if (User.IsInRole("Doctor"))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Doctors" asp-action="MyAppointments">المعاينات</a>
-                            </li>
-                        }
-                        @if (User.IsInRole("Manager"))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="ManagerDoctors" asp-action="Index">الأطباء</a>
+                                <a class="nav-link @Active("Doctors")" asp-controller="Doctors" asp-action="MyAppointments"><i class="bi bi-heart-pulse"></i>المعاينات</a>
                             </li>
                         }
                         @if (User.IsInRole("Patient") || User.IsInRole("Doctor"))
@@ -70,8 +75,8 @@
                             var unread = Db.Notifications.Count(n => n.UserId == uid && !n.IsRead);
 
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Notifications" asp-action="Index">
-                                    الإشعارات
+                                <a class="nav-link @Active("Notifications")" asp-controller="Notifications" asp-action="Index">
+                                    <i class="bi bi-bell"></i>الإشعارات
                                     <span id="notifBadge" class="badge bg-danger" style="@(unread > 0 ? "" : "display:none")">@unread</span>
                                 </a>
                             </li>
@@ -82,17 +87,20 @@
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+
+    <div class="container cc-content">
+        <main role="main">
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - ClinicCare
+    <footer class="cc-footer">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span class="d-inline-flex align-items-center gap-2"><img src="~/img/logo.svg" alt="" />ClinicCare - نظام حجز مواعيد العيادة</span>
+            <span>&copy; 2026 ClinicCare</span>
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

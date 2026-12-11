@@ -1,4 +1,4 @@
-﻿@model ClinicCare.ViewModels.DoctorCreateViewModel
+@model ClinicCare.ViewModels.DoctorCreateViewModel
 @using Microsoft.AspNetCore.Mvc.Rendering
 
 @{
@@ -7,8 +7,8 @@
 
 <h2>إضافة طبيب</h2>
 
-<form asp-action="Create" method="post" style="max-width:500px">
-    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<form asp-action="Create" method="post" class="cc-form-card">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
 
     <div class="mb-3">
         <label asp-for="FullName" class="form-label">الاسم الكامل</label>
@@ -18,7 +18,7 @@
 
     <div class="mb-3">
         <label asp-for="Email" class="form-label">الإيميل</label>
-        <input asp-for="Email" class="form-control" />
+        <input asp-for="Email" class="form-control" dir="ltr" />
         <span asp-validation-for="Email" class="text-danger"></span>
     </div>
 
@@ -30,7 +30,7 @@
 
     <div class="mb-3">
         <label asp-for="Password" class="form-label">كلمة المرور</label>
-        <input asp-for="Password" class="form-control" />
+        <input asp-for="Password" class="form-control" dir="ltr" autocomplete="new-password" />
         <span asp-validation-for="Password" class="text-danger"></span>
     </div>
 

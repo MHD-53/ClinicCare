@@ -1,4 +1,4 @@
-﻿@model ClinicCare.ViewModels.DoctorEditViewModel
+@model ClinicCare.ViewModels.DoctorEditViewModel
 @using Microsoft.AspNetCore.Mvc.Rendering
 
 @{
@@ -7,14 +7,14 @@
 
 <h2>تعديل بيانات الطبيب</h2>
 
-<form asp-action="Edit" method="post" style="max-width:500px">
-    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<form asp-action="Edit" method="post" class="cc-form-card">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
 
     <input type="hidden" asp-for="Id" />
 
     <div class="mb-3">
         <label class="form-label">الإيميل</label>
-        <input value="@Model.Email" class="form-control" disabled />
+        <input value="@Model.Email" class="form-control" dir="ltr" disabled />
         <input type="hidden" asp-for="Email" />
     </div>
 

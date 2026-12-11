@@ -1,9 +1,10 @@
-﻿@model Specialty
+@model Specialty
 
 @{ ViewData["Title"] = "حذف تخصص"; }
 
 <h2>هل تريد حذف هذا التخصص؟</h2>
 
+<div class="cc-form-card">
 <dl class="row">
     <dt class="col-sm-2">الاسم</dt>
     <dd class="col-sm-10">@Model.Name</dd>
@@ -16,3 +17,4 @@
     <button type="submit" class="btn btn-danger">تأكيد الحذف</button>
     <a asp-action="Index" class="btn btn-secondary">إلغاء</a>
 </form>
+</div>

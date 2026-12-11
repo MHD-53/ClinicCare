@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="طب الأطفال"><rect width="400" height="240" fill="#E4F4DA"/><circle cx="60" cy="50" r="64" fill="#D3EDC4"/><circle cx="350" cy="230" r="70" fill="#D3EDC4"/>
+<ellipse cx="190" cy="232" rx="62" ry="52" fill="#D9A66C"/><ellipse cx="190" cy="236" rx="34" ry="34" fill="#F3D9B1"/>
+<circle cx="146" cy="84" r="20" fill="#D9A66C"/><circle cx="234" cy="84" r="20" fill="#D9A66C"/><circle cx="146" cy="84" r="10" fill="#F3D9B1"/><circle cx="234" cy="84" r="10" fill="#F3D9B1"/>
+<circle cx="190" cy="124" r="56" fill="#D9A66C"/>
+<ellipse cx="190" cy="144" rx="26" ry="20" fill="#F3D9B1"/><ellipse cx="190" cy="135" rx="8" ry="6" fill="#3B2B20"/>
+<circle cx="168" cy="112" r="5.5" fill="#3B2B20"/><circle cx="212" cy="112" r="5.5" fill="#3B2B20"/>
+<path d="M180 150Q190 158 200 150" stroke="#3B2B20" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M190 182L166 170V194ZM190 182L214 170V194Z" fill="#8FD175"/><circle cx="190" cy="182" r="7" fill="#5DAF54"/>
+<ellipse cx="300" cy="84" rx="28" ry="34" fill="#8FD175"/><path d="M290 70C292 62 298 58 306 58" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/><path d="M300 118C296 140 308 150 300 176" stroke="#1E5B33" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<path d="M340 150l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#fff"/></svg>
