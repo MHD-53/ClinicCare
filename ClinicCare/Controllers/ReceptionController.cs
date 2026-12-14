@@ -4,7 +4,6 @@ using ClinicCare.Models.Enums;
 using ClinicCare.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.EntityFrameworkCore;
 
 namespace ClinicCare.Controllers
@@ -103,7 +102,7 @@ namespace ClinicCare.Controllers
             var appointment = await LoadAppointmentAsync(id);
             if (appointment == null) return NotFound();
 
-            if (appointment.Status == AppointmentStatus.Confirmed &&
+            if (appointment.Status == AppointmentStatus.Completed &&
                 appointment.PaymentStatus == PaymentStatus.Pending)
             {
                 appointment.PaymentStatus = PaymentStatus.PaidCash;

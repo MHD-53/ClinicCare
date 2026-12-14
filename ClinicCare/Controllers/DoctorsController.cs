@@ -7,7 +7,6 @@ using ClinicCare.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using ClinicCare.Services;
-using Microsoft.Data.Sql;
 
 namespace ClinicCare.Controllers
 {

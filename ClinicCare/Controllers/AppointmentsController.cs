@@ -34,6 +34,11 @@ namespace ClinicCare.Controllers
                 .FirstOrDefaultAsync(d => d.Id == doctorId);
 
             if (doctor == null) return NotFound();
+            if (doctor.User.LockoutEnd != null && doctor.User.LockoutEnd > DateTimeOffset.UtcNow)
+            {
+                TempData["Error"] = "هذا الطبيب غير متاح للحجز حالياً";
+                return RedirectToAction("Index", "Home");
+            }
 
             return View(doctor);
         }
@@ -42,6 +47,17 @@ namespace ClinicCare.Controllers
         [HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(int doctorId, DateOnly date, TimeOnly time)
         {
+            //  الطبيب مو مجمّد
+            var doctorFrozen = await _db.Doctors.AnyAsync(d =>
+                d.Id == doctorId &&
+                d.User.LockoutEnd != null &&
+                d.User.LockoutEnd > DateTimeOffset.UtcNow);
+
+            if (doctorFrozen)
+            {
+                TempData["Error"] = "هذا الطبيب غير متاح للحجز حالياً";
+                return RedirectToAction("Index", "Home");
+            }
             // 1. التاريخ ما يكون قديم
             if (date < DateOnly.FromDateTime(DateTime.Today))
             {
@@ -92,7 +108,8 @@ namespace ClinicCare.Controllers
             {
                 TempData["Error"] = "عندك حجز ثاني بنفس التاريخ والوقت عند دكتور آخر، اختار وقت مختلف";
                 return RedirectToAction("Create", new { doctorId });
-            }
+            }  
+
             // 4. نحفظ الحجز
             _db.Appointments.Add(new Appointment
             {
@@ -120,6 +137,7 @@ namespace ClinicCare.Controllers
 
             return View(list);
         }
+
         // إلغاء الحجز
         [HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> Cancel(int id)
@@ -190,7 +208,17 @@ namespace ClinicCare.Controllers
             {
                 return RedirectToAction("MyAppointments");
             }
+            // الطبيب مو مجمّد
+            var doctorFrozen = await _db.Doctors.AnyAsync(d =>
+                d.Id == appointment.DoctorId &&
+                d.User.LockoutEnd != null &&
+                d.User.LockoutEnd > DateTimeOffset.UtcNow);
 
+            if (doctorFrozen)
+            {
+                TempData["Error"] = "هذا الطبيب غير متاح حالياً، ما بتقدر تعدّل الموعد";
+                return RedirectToAction("Edit", new { id });
+            }
             // 1. التاريخ مو قديم
             if (date < DateOnly.FromDateTime(DateTime.Today))
             {
