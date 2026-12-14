@@ -1,10 +1,12 @@
 ﻿using ClinicCare.Data;
 using ClinicCare.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace ClinicCare.Controllers
 {
+    [Authorize(Roles = "Manager")]
     public class SpecialtiesController : Controller
     {
         private readonly ApplicationDbContext _context;
